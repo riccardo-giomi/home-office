@@ -63,6 +63,15 @@ class ShellTest < ApplicationSystemTestCase
     assert_no_selector "nav#sidebar", visible: :visible
   end
 
+  # The layout turns off Turbo's prefetch on hover (see the comment there)
+  it "does not fetch the page of a link while the pointer rests on it" do
+    sign_in_through_form users(:member)
+    find_link(I18n.t("core.nav.settings")).hover
+    sleep 0.5 # Turbo starts a prefetch 100 ms after the pointer enters a link
+    fetched = evaluate_script("performance.getEntriesByType('resource').some((entry) => new URL(entry.name).pathname === #{settings_path.to_json})")
+    _(fetched).must_equal false
+  end
+
   it "moves focus to the page heading after a Turbo visit" do
     sign_in_through_form users(:member)
     click_link I18n.t("core.nav.settings")

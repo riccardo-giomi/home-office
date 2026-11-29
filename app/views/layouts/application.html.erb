@@ -8,6 +8,8 @@
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <%# No prefetch on hover: with a single user it saves little, and its request would read the notice meant for the refresh that follows a change %>
+    <meta name="turbo-prefetch" content="false">
 
     <%= yield :head %>
 
