@@ -7,8 +7,8 @@ class Core::UI::ButtonComponent < ApplicationComponent
     danger: "btn-error"
   }.freeze
 
-  # With href: it is a link drawn as a button (it goes somewhere), without it
-  # really is a button (it does something).
+  # With href it is a link drawn as a button (it goes somewhere), without href
+  # it really is a button (it does something).
   #
   # size: :xs and square: true make it small and icon-only (24 px, the least a
   # target may be).
