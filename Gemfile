@@ -76,7 +76,7 @@ gem "erb_lint", "~> 0.9.0", groups: [:development, :test], require: false
 
 gem "rails-i18n", "~> 8.1"
 
-gem "pagy", "~> 43.7"
+gem "pagy", "~> 43.8"
 
 # Keep within the minor version and update deliberately: the position column and
 # its unique index rely on how this version moves a record.
