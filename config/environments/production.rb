@@ -32,10 +32,11 @@ Rails.application.configure do
   # config.asset_host = "http://assets.example.com"
 
   # SSL is off unless HOME_OFFICE_SSL is "true" or "1", in any case. When it is
-  # on, the application assumes that a proxy in front of it terminates SSL,
-  # redirects plain HTTP to HTTPS, sends Strict-Transport-Security and marks
-  # cookies as secure. The health check (`/up`) is never redirected, so a check
-  # by plain HTTP still works.
+  # on, the application assumes that a proxy in front of it terminates SSL and
+  # redirects plain HTTP to HTTPS: every request counts as HTTPS, every answer
+  # sends Strict-Transport-Security and the cookies are marked as secure. The
+  # exclusion of the health check (`/up`) is the default of Rails: it matters
+  # only when `assume_ssl` is off, and then a check by plain HTTP still works.
   ssl = ENV["HOME_OFFICE_SSL"].to_s.downcase.in?(%w[1 true])
   config.assume_ssl = ssl
   config.force_ssl = ssl
