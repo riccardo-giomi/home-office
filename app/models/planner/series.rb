@@ -77,6 +77,9 @@ class Planner::Series < ApplicationRecord
   # Its events that are in the trash are deleted. The others stay as events of
   # their own, no longer part of the series. Then the series is deleted, and its
   # skipped dates with it.
+  #
+  # Sends no message to the home page: the caller does that once for the whole
+  # action (`Planner::Trash#empty!`, `purge_expired`).
   def self.purge(series)
     ids = series.pluck(:id)
     return if ids.empty?
@@ -87,9 +90,9 @@ class Planner::Series < ApplicationRecord
   # When the first part of a chain goes, the next remaining part becomes the
   # first: it gets no `chain_id`, and the others point to it.
   #
-  # The statements below run no callbacks, so the message is sent at the end.
+  # The statements below run no callbacks, and the caller of `purge` sends the
+  # message to the home page.
   def self.purge_ids(ids)
-    users = where(id: ids).distinct.pluck(:user_id)
     where(id: ids, chain_id: nil).pluck(:id).each do |root|
       head, *rest = where(chain_id: root).where.not(id: ids).order(:starts_on, :id).to_a
       next unless head
@@ -99,11 +102,17 @@ class Planner::Series < ApplicationRecord
     end
     Core::Entity.where(id: Planner::Item.where(series_id: ids).select(:id)).where.not(deleted_at: nil).delete_all
     Planner::Item.where(series_id: ids).update_all(series_id: nil, occurrence_on: nil)
-    where(id: ids).delete_all.tap { users.each { |id| Core::Overview.refresh(id) } }
+    where(id: ids).delete_all
   end
 
   # Purges the series that sat in the trash past their time.
-  def self.purge_expired(now = Time.current) = purge(purgeable(now))
+  #
+  # The purge runs for every user at once, so the refresh message for the home
+  # page goes to each user who lost a series.
+  def self.purge_expired(now = Time.current)
+    users = purgeable(now).distinct.pluck(:user_id)
+    purge(purgeable(now)).tap { users.each { |id| Core::Overview.refresh(id) } }
+  end
 
   # Builds a series from an event that is valid but not saved, and a rule.
   #

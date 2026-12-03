@@ -98,10 +98,10 @@ describe "What tells the home page that a number changed" do
       _(broadcasts_during { daily.reload.restore_group }).must_equal 1
     end
 
-    it "is told when the trash is emptied" do
+    it "is told once when the trash is emptied, series included" do
       event.trash
       series.tap { |daily| Planner::Recurrence::Delete.new(series: daily, item: daily.occurrence(today), scope: "all").call }
-      _(broadcasts_during { Planner::Trash.new(user).empty! }).must_be :>=, 1
+      _(broadcasts_during { Planner::Trash.new(user).empty! }).must_equal 1
     end
 
     it "is told when what stayed too long in the trash is purged" do
@@ -109,10 +109,10 @@ describe "What tells the home page that a number changed" do
       _(broadcasts_during { Core::Entity.purge_expired(Time.current + 31.days) }).must_equal 1
     end
 
-    it "is told when a series in the trash is purged" do
+    it "is told when a series that stayed too long in the trash is purged" do
       daily = series
       Planner::Recurrence::Delete.new(series: daily, item: daily.occurrence(today), scope: "all").call
-      _(broadcasts_during { Planner::Series.purge(Planner::Series.owned_by(user).trashed) }).must_equal 1
+      _(broadcasts_during { Planner::Series.purge_expired(Time.current + 31.days) }).must_equal 1
     end
   end
 end
