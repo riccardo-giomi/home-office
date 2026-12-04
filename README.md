@@ -22,6 +22,13 @@ for accessibility, ISO 8601 and iCalendar for dates and repeating events, a
 Content Security Policy, JSON-RPC and bearer tokens for MCP), and bin/ci checks
 much of it.
 
+## Now with its own tutorial
+
+[Home Office: how I did it](https://github.com/riccardo-giomi/home-office-tutorial).
+
+A tutorial created from the finished application, mostly for Mr. "me in six
+months", but if it helps someone else build their own, even better.
+
 ## Run it locally
 
 You need Ruby 4.0.10 (`mise install` reads the version from `mise.toml`) and
